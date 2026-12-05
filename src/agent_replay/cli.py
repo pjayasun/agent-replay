@@ -9,7 +9,7 @@ import typer
 from pydantic import ValidationError
 
 from .adapters import import_messages
-from .compare import compare
+from .compare import REPORT_VERSION, compare
 from .models import dump_trace, load_trace, read_json, trace_json_schema
 
 app = typer.Typer(no_args_is_help=True)
@@ -70,7 +70,8 @@ def compare_command(expected: Path, actual: Path, loose: bool = False,
         report = compare(load_trace(expected), load_trace(actual),
                          "loose" if loose else "strict", set(ignore or []), set(optional or []))
         if json_report:
-            payload = {"passed": report.passed, **report.model_dump()}
+            payload = {"report_version": REPORT_VERSION, "passed": report.passed,
+                       **report.model_dump()}
             json_report.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
         if report.passed:
             typer.secho("PASS: traces match", fg=typer.colors.GREEN)

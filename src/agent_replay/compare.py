@@ -8,6 +8,10 @@ from pydantic import BaseModel
 
 from .models import Trace
 
+#: Version of the machine-readable comparison report written by ``--json-report``.
+#: Increment when fields are removed, renamed, or change meaning.
+REPORT_VERSION = 1
+
 
 class Difference(BaseModel):
     path: str

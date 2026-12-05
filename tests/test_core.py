@@ -7,6 +7,7 @@ import agent_replay
 from agent_replay import MockTools, ReplayMismatch, Step, ToolError, Trace, compare
 from agent_replay.adapters import import_messages
 from agent_replay.cli import app
+from agent_replay.compare import REPORT_VERSION
 from agent_replay.models import dump_trace, load_trace
 
 
@@ -83,12 +84,15 @@ def test_cli_and_round_trip(tmp_path):
     result = runner.invoke(app, ["compare", str(expected), str(actual), "--json-report", str(report)])
     assert result.exit_code == 1
     failing_report = json.loads(report.read_text())
+    assert failing_report["report_version"] == REPORT_VERSION == 1
+    assert list(failing_report) == ["report_version", "passed", "differences"]
     assert failing_report["passed"] is False
     assert failing_report["differences"]
     passing = runner.invoke(app, ["compare", str(expected), str(expected),
                                   "--json-report", str(report)])
     assert passing.exit_code == 0
-    assert json.loads(report.read_text()) == {"passed": True, "differences": []}
+    assert json.loads(report.read_text()) == {"report_version": 1, "passed": True,
+                                              "differences": []}
     assert runner.invoke(app, ["compare", str(expected), "missing.json"]).exit_code == 2
 
 
